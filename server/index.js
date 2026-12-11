@@ -24,5 +24,20 @@ app.post('/api/ai/quiz/submit',requireAuth,async(req,res)=>{try{const {topic,sco
 app.post('/api/ai/plan',requireAuth,async(req,res)=>{try{const {goal='Improve my skills',days=7,hours=1}=req.body;const raw=await generate(`Create a practical ${days}-day study plan for: ${goal}. Learner can study ${hours} hours daily. Return ONLY JSON: {"title":"...","summary":"...","days":[{"day":1,"topic":"...","tasks":["...","..."],"duration":"..."}]}.`);res.json(parseJSON(raw));}catch(e){res.status(500).json({error:e.message});}});
 app.get('/api/health',(req,res)=>res.json({status:'ok'}));
 app.use((err,req,res,next)=>{console.error(err);res.status(500).json({error:'Unexpected server error.'});});
-const port=process.env.PORT||5000;
-connectDB().then(()=>app.listen(port,()=>console.log(`AI Learn running at http://localhost:${port}`))).catch(err=>{console.error('Startup failed:',err.message);process.exit(1);});
+const PORT = process.env.PORT || 10000;
+
+async function startServer() {
+  try {
+    await connectDB();
+    console.log('MongoDB connected successfully');
+
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`AI Learn server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error('Database connection failed:', error);
+    process.exit(1);
+  }
+}
+
+startServer();
